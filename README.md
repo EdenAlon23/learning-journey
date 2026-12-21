@@ -13,6 +13,22 @@ Living plan doc (edit and comment there): https://claude.ai/artifact/HqB2otkwZyn
 | 2 | Months 4–6 | ~85 | PortSwigger/OWASP, threat modeling, SAST/DAST, Splunk, Sigma/YARA, AD, integration + E2E tests | Threat model, security CI, EVTX parser |
 | 3 | Months 7–12 | ~170 | Azure/AWS, Terraform, Docker, Kubernetes, CI/CD, observability, system design, Neo4j, DS&A, writing | Suite on Azure via Terraform, ChainTrace v2 on Neo4j |
 
+## Progress tracker website
+
+Live at **https://edenalon23.github.io/learning-journey/** (after the first deploy).
+
+- Mark each topic not started / in progress / done, log hours and study sessions, write personal notes, link write-ups.
+- "החומרים שלמדתי" (library) shows every topic you started with its course, reference and lab links plus your notes.
+- Topics are generated from `ROADMAP.md` by `scripts/build_topics.py` on every push (GitHub Actions → Pages). Edit the plan in Markdown; the site follows.
+- Progress is stored **only in your browser** (`localStorage`), never in this public repo. Use the backup button to copy a JSON backup and keep it somewhere private.
+
+Run locally:
+
+```bash
+python3 scripts/build_topics.py
+cd site && python3 -m http.server 8000   # open http://localhost:8000
+```
+
 ## Files
 
 | File / folder | What it holds |
@@ -26,6 +42,8 @@ Living plan doc (edit and comment there): https://claude.ai/artifact/HqB2otkwZyn
 | `notes/` | Short learning notes (e.g. Bandit levels) |
 | `detection/` | Sigma and YARA rules |
 | `dsa/` | LeetCode log |
+| `site/` | Progress tracker website (HTML/CSS/JS, no build step) |
+| `scripts/build_topics.py` | Turns ROADMAP.md into `site/topics.json` |
 
 ## Rules
 

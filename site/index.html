@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מעקב התקדמות בלימודים</title>
+<meta name="description" content="A personal study progress tracker for a one-year learning roadmap in digital forensics, crypto tracing, AML, AppSec, cloud and development. Mark each topic as not started, in progress or done, log hours and notes, and open the course, reference and lab links for every topic. Works like a course checklist with a materials library and a study log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Schibsted+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+ <div class="w">
+  <h1>המסלול שלי: DFIR, קריפטו ו־AML עד Full Stack</h1>
+  <p>360 שעות, 38 נושאים, 4 שלבים. לחץ על הריבוע כדי לסמן: לא התחלתי ← בתהליך ← סיימתי.</p>
+  <div class="hero">
+   <div>
+    <div class="big" id="pct">0%<small>הושלם</small></div>
+    <div class="stats">
+     <div><b id="sDone">0/38</b><span>נושאים שהושלמו</span></div>
+     <div><b id="sHrs">0</b><span>שעות שנרשמו מתוך <span id="sTotal">360</span></span></div>
+     <div><b id="sStreak">0</b><span>ימי לימוד ברצף</span></div>
+     <div><b id="sWeek">0</b><span>שעות השבוע</span></div>
+    </div>
+   </div>
+   <div class="phases" id="phases"></div>
+  </div>
+  <div class="next" id="next"></div>
+ </div>
+</header>
+<nav><div class="w" role="tablist">
+ <button class="tab" role="tab" id="tab-roadmap" data-v="roadmap">מסלול</button>
+ <button class="tab" role="tab" id="tab-library" data-v="library">החומרים שלמדתי</button>
+ <button class="tab" role="tab" id="tab-log" data-v="log">יומן לימוד</button>
+ <span class="sp"></span><span class="saved" id="sync">טוען…</span>
+</div></nav>
+<main class="w">
+ <section id="v-roadmap">
+  <div class="tools">
+   <input id="q" type="search" placeholder="חיפוש נושא, קורס או כלי…" aria-label="חיפוש">
+   <select id="fs" aria-label="סינון לפי סטטוס"><option value="">כל הסטטוסים</option><option value="0">לא התחלתי</option><option value="1">בתהליך</option><option value="2">הושלם</option></select>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="road"></div>
+ </section>
+ <section id="v-library" hidden>
+  <h2>החומרים שלמדתי</h2>
+  <p class="sub">כל נושא שסימנת בתהליך או הושלם: הקורסים, החומרים, המעבדה, הסיכומים שלך והקישור ל־write-up.</p>
+  <div class="tools"><input id="lq" type="search" placeholder="חיפוש בסיכומים ובחומרים…" aria-label="חיפוש בספרייה"></div>
+  <div class="lib" id="lib"></div>
+ </section>
+ <section id="v-log" hidden>
+  <h2>יומן לימוד</h2>
+  <p class="sub">רשום כל סשן. השעות נספרות אוטומטית לנושא.</p>
+  <form class="logf" id="lf">
+   <input type="date" id="ld" aria-label="תאריך" required>
+   <select id="lt" aria-label="נושא" class="wide" required></select>
+   <input type="number" id="lm" min="5" step="5" value="60" aria-label="דקות" required>
+   <input id="ln" placeholder="מה למדתי? (משפט אחד)" aria-label="הערה" class="wide">
+   <button class="btn" type="submit">הוסף</button>
+  </form>
+  <div class="week" id="week"></div>
+  <table class="stack"><thead><tr><th>תאריך</th><th>נושא</th><th>דקות</th><th>הערה</th><th></th></tr></thead><tbody id="lb"></tbody></table>
+ </section>
+ <footer>
+  <div><button class="btn g" id="exp">גיבוי (העתק JSON)</button> <button class="btn g" id="imp">שחזור מגיבוי</button></div>
+  <div>הנושאים נבנים אוטומטית מ־<a href="https://github.com/edenalon23/learning-journey/blob/main/ROADMAP.md">ROADMAP.md</a>. ההתקדמות והסיכומים נשמרים רק בדפדפן שלך ולא עולים ל־GitHub. אל תכתוב כאן נתוני תיקים אמיתיים.</div>
+ </footer>
+</main>
+<dialog id="dlg"><form method="dialog"><p id="dlgT"></p><textarea id="dlgX"></textarea><p><button class="btn" id="dlgOk" value="ok">אישור</button> <button class="btn g" value="cancel">סגור</button></p></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>
