@@ -82,3 +82,15 @@ dialog{border:1px solid var(--line);background:var(--panel);color:var(--ink);max
 dialog textarea{min-height:200px;font-size:13px;direction:ltr}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.t{grid-template-columns:auto minmax(0,1fr)}.hrs{grid-column:2}.det{grid-column:1/-1}}
+.pg{background:var(--panel);border:1px solid var(--line);padding:4px 16px;margin:0 0 14px}
+.pg summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--acc2)}
+.pg p{margin:0 0 12px;max-width:75ch}
+.guide{font-size:15px;max-width:75ch}
+.guide p{margin:0 0 10px}
+.guide h4{margin:0 0 6px;font-size:15px}
+.guide ol{margin:0 0 12px;padding-inline-start:24px;display:grid;gap:10px}
+.guide li::marker{font-weight:700;color:var(--acc2)}
+.guide .sh{font-size:13px;color:var(--mute);white-space:nowrap}
+.guide .chk{border-inline-start:3px solid var(--acc);padding-inline-start:10px;margin:0}
+.guide code{direction:ltr;unicode-bidi:isolate;background:var(--bg);padding:1px 5px;font-size:.92em;overflow-wrap:anywhere}
+.guide a{overflow-wrap:anywhere}

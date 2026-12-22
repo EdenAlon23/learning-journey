@@ -19,7 +19,7 @@ Live at **https://edenalon23.github.io/learning-journey/** (after the first depl
 
 - Mark each topic not started / in progress / done, log hours and study sessions, write personal notes, link write-ups.
 - "החומרים שלמדתי" (library) shows every topic you started with its course, reference and lab links plus your notes.
-- Topics are generated from `ROADMAP.md` by `scripts/build_topics.py` on every push (GitHub Actions → Pages). Edit the plan in Markdown; the site follows.
+- Topics are generated from `ROADMAP.md` (what) and `GUIDE.md` (how) by `scripts/build_topics.py` on every push (GitHub Actions → Pages). Edit the plan in Markdown; the site follows.
 - Progress is stored **only in your browser** (`localStorage`), never in this public repo. Use the backup button to copy a JSON backup and keep it somewhere private.
 
 Run locally:
@@ -35,6 +35,7 @@ cd site && python3 -m http.server 8000   # open http://localhost:8000
 | --- | --- |
 | [SKILLS.md](SKILLS.md) | Skills matrix: current level, target, priority per track |
 | [ROADMAP.md](ROADMAP.md) | Every topic: main resource, reference, lab, deliverable, hours, why it matters |
+| [GUIDE.md](GUIDE.md) | Hebrew study guide: per phase and topic, what to learn, in what order, from which source |
 | [TRACKER.md](TRACKER.md) | Weekly/monthly tracker to update every Friday |
 | [CERTS.md](CERTS.md) | Free certificates, paid traps with free alternatives, sources |
 | `write-ups/<track>/` | One markdown write-up per lab (use `templates/write-up.md`) |
@@ -43,7 +44,7 @@ cd site && python3 -m http.server 8000   # open http://localhost:8000
 | `detection/` | Sigma and YARA rules |
 | `dsa/` | LeetCode log |
 | `site/` | Progress tracker website (HTML/CSS/JS, no build step) |
-| `scripts/build_topics.py` | Turns ROADMAP.md into `site/topics.json` |
+| `scripts/build_topics.py` | Turns ROADMAP.md + GUIDE.md into `site/topics.json` |
 
 ## Rules
 

@@ -1,10 +1,10 @@
-# Builds the progress tracker from ROADMAP.md and deploys it to GitHub Pages.
+# Builds the progress tracker from ROADMAP.md + GUIDE.md and deploys it to GitHub Pages.
 name: Deploy tracker to GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths: [ROADMAP.md, site/**, scripts/build_topics.py, .github/workflows/pages.yml]
+    paths: [ROADMAP.md, GUIDE.md, site/**, scripts/build_topics.py, .github/workflows/pages.yml]
   workflow_dispatch: # manual "Run workflow" button
 
 # Least privilege: read the code, write only to Pages, and prove identity (OIDC) to the Pages service.
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Generate topics.json from ROADMAP.md
+      - name: Generate topics.json from ROADMAP.md and GUIDE.md
         run: python3 scripts/build_topics.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

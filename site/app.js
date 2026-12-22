@@ -18,8 +18,9 @@ const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,
 const round1 = (x) => Math.round(x * 10) / 10;
 
 let TOPICS = [];
+let PHASE_GUIDES = [];
 let { progress, log } = load();
-const ui = { track: '', open: new Set(), logTopicTouched: false };
+const ui = { track: '', open: new Set(), closedPhases: new Set(), logTopicTouched: false };
 
 // ---------- state helpers ----------
 const prog = (id) => progress[id] || { s: 0, h: 0, n: '', u: '' };
@@ -82,6 +83,25 @@ function renderHeader() {
 // ---------- roadmap ----------
 const links = (arr) => arr.map((l) => (safeUrl(l.u) ? `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>` : '')).join('');
 
+// Renders the typed pieces that build_topics.py made from GUIDE.md.
+const rich = (parts) => parts.map((p) => {
+  const text = esc(p.t);
+  if (p.u) return safeUrl(p.u) ? `<a href="${esc(p.u)}" target="_blank" rel="noopener"><bdi>${text}</bdi></a>` : text;
+  if (p.k === 'c') return `<code>${text}</code>`;
+  return p.k === 'b' ? `<b>${text}</b>` : text;
+}).join('');
+
+const phaseGuide = (i) => (PHASE_GUIDES[i]?.length
+  ? `<details class="pg" data-phase="${i}" ${ui.closedPhases.has(i) ? '' : 'open'}><summary>הסבר על השלב</summary>${PHASE_GUIDES[i].map((p) => `<p>${rich(p)}</p>`).join('')}</details>`
+  : '');
+
+const topicGuide = (g) => (g
+  ? `<div class="guide"><p><b>המטרה:</b> ${rich(g.goal)}</p>
+    <h4>מה ללמוד, לפי הסדר</h4>
+    <ol>${g.steps.map((s) => `<li><b>${esc(s.n)}</b> <span class="sh">${s.h} ש׳</span><br>${rich(s.x)}</li>`).join('')}</ol>
+    <p class="chk"><b>סיימת כש:</b> ${rich(g.check)}</p></div>`
+  : '');
+
 function topicRow(t) {
   const p = prog(t.id);
   const isOpen = ui.open.has(t.id);
@@ -89,9 +109,10 @@ function topicRow(t) {
   <button class="st ${STATUS_CLASS[p.s]}" data-st="${t.id}" aria-label="סטטוס: ${STATUS_NAME[p.s]}. לחץ לשינוי" title="${STATUS_NAME[p.s]}">${STATUS_ICON[p.s]}</button>
   <div><div class="tt">${esc(t.topic)}</div>
    <div class="meta">${t.wk ? 'שבוע ' + esc(t.wk) + ' · ' : ''}${esc(TRACKS[t.tr])} · <em>${STATUS_NAME[p.s]}</em>${p.n ? ' · יש סיכום' : ''}${p.u ? ' · יש write-up' : ''}</div>
-   <button class="open" data-op="${t.id}" aria-expanded="${isOpen}">${isOpen ? 'סגור' : 'חומרים, מעבדה וסיכום'}</button></div>
+   <button class="open" data-op="${t.id}" aria-expanded="${isOpen}">${isOpen ? 'סגור' : 'מה ללמוד ומאיפה'}</button></div>
   <div class="hrs">${round1(hours(t.id))}/${t.h} ש׳</div>
   <div class="det" ${isOpen ? '' : 'hidden'}>
+   ${topicGuide(t.guide)}
    <div class="why">${esc(t.why)}</div>
    <div class="res">
     <div><h4>קורס / חומר ראשי</h4>${links(t.mainL) || '<p>' + esc(t.main) + '</p>'}</div>
@@ -117,7 +138,7 @@ function renderRoadmap() {
   const html = PHASE_TITLES.map((title, i) => {
     const ts = TOPICS.filter((t) => t.phase === i && visible(t));
     if (!ts.length) return '';
-    return `<h2>${title}</h2><p class="sub">${ts.filter((t) => prog(t.id).s === 2).length} מתוך ${ts.length} הושלמו · ${ts.reduce((a, t) => a + t.h, 0)} שעות מתוכננות</p><div class="list">${ts.map(topicRow).join('')}</div>`;
+    return `<h2>${title}</h2><p class="sub">${ts.filter((t) => prog(t.id).s === 2).length} מתוך ${ts.length} הושלמו · ${ts.reduce((a, t) => a + t.h, 0)} שעות מתוכננות</p>${phaseGuide(i)}<div class="list">${ts.map(topicRow).join('')}</div>`;
   }).join('');
   $('road').innerHTML = html || '<div class="empty" style="margin-top:20px">אין נושאים שמתאימים לסינון.</div>';
 }
@@ -206,6 +227,13 @@ function bindEvents() {
       renderAll();
     }
   });
+
+  // Remember which phase explanations are folded, because every render rebuilds the list ("toggle" does not bubble).
+  $('road').addEventListener('toggle', (e) => {
+    if (!e.target.isConnected || !e.target.matches('.pg')) return;
+    const i = Number(e.target.dataset.phase);
+    e.target.open ? ui.closedPhases.delete(i) : ui.closedPhases.add(i);
+  }, true);
 
   // Typing saves instantly but does not re-render the row, so the cursor never jumps.
   document.addEventListener('input', (e) => {
@@ -306,6 +334,7 @@ async function main() {
     if (!res.ok) throw new Error(res.status);
     const data = await res.json();
     TOPICS = data.topics;
+    PHASE_GUIDES = data.phases || [];
     migrateIds(data.renamed || {});
   } catch {
     $('road').innerHTML = '<div class="empty">לא הצלחתי לטעון את topics.json. הרץ <code>python3 scripts/build_topics.py</code>.</div>';
