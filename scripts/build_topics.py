@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Build site/topics.json from ROADMAP.md.
+"""Build site/topics.json from ROADMAP.md and GUIDE.md.
 
 ROADMAP.md stays the single source of truth: edit the plan there, and CI regenerates
 the data the website reads. No topic list is duplicated by hand.
+GUIDE.md adds the Hebrew study steps. It is matched to the roadmap by topic name, and the
+build fails if a topic has no guide, a guide has no topic, or the step hours don't add up.
 
 Each topic gets a stable id: a slug of its name (e.g. "linux-cli"). Progress is saved
 under that id, so reordering or inserting rows never moves your progress to another topic.
@@ -17,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ROADMAP = ROOT / "ROADMAP.md"
+GUIDE = ROOT / "GUIDE.md"
 OUT = ROOT / "site" / "topics.json"
 
 LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)]+)\)")
@@ -101,8 +104,73 @@ def build() -> list[dict]:
     return topics
 
 
+STEP = re.compile(r"^\d+\. \(([\d.]+)h\) \*\*(.+?):\*\* (.+)$")
+INLINE = re.compile(r"\[([^\]]+)\]\((https://[^)\s]+)\)|\*\*(.+?)\*\*|`([^`]+)`")
+
+
+def segments(text: str) -> list[dict[str, str]]:
+    """Split inline Markdown into typed pieces: t=text, u=link target, k=b (bold) or c (code).
+
+    The site renders pieces, never HTML from this file, so escaping stays in one place (app.js).
+    """
+    out: list[dict[str, str]] = []
+    pos = 0
+    for m in INLINE.finditer(text):
+        if m.start() > pos:
+            out.append({"t": text[pos:m.start()]})
+        if m.group(2):
+            out.append({"t": m.group(1), "u": m.group(2)})
+        elif m.group(3):
+            out.append({"t": m.group(3), "k": "b"})
+        else:
+            out.append({"t": m.group(4), "k": "c"})
+        pos = m.end()
+    if pos < len(text):
+        out.append({"t": text[pos:]})
+    return out
+
+
+def parse_topic_guide(name: str, body: str) -> dict:
+    guide: dict = {"goal": None, "steps": [], "check": None}
+    for line in filter(None, (l.strip() for l in body.splitlines())):
+        if line.startswith("**המטרה:** "):
+            guide["goal"] = segments(line.removeprefix("**המטרה:** "))
+        elif line.startswith("**סיימת כש:** "):
+            guide["check"] = segments(line.removeprefix("**סיימת כש:** "))
+        elif m := STEP.match(line):
+            guide["steps"].append({"h": float(m.group(1)), "n": m.group(2), "x": segments(m.group(3))})
+        else:
+            sys.exit(f"GUIDE.md '{name}': can't read line: {line[:80]}")
+    if not all(guide.values()):
+        sys.exit(f"GUIDE.md '{name}': needs a goal, steps and a self-check")
+    return guide
+
+
+def attach_guide(topics: list[dict]) -> list[list[list[dict[str, str]]]]:
+    """Add a guide to every topic and return the intro paragraphs of each phase."""
+    by_id = {t["id"]: t for t in topics}
+    phases = []
+    for phase, section in enumerate(re.split(r"^## ", GUIDE.read_text(encoding="utf-8"), flags=re.M)[1:]):
+        intro, *parts = re.split(r"^### ", section, flags=re.M)
+        phases.append([segments(p.strip()) for p in intro.split("\n\n")[1:] if p.strip()])
+        for part in parts:
+            name, body = part.split("\n", 1)
+            topic = by_id.get(slugify(name))
+            if topic is None or topic["phase"] != phase or "guide" in topic:
+                sys.exit(f"GUIDE.md: '{name}' is unknown, repeated, or under the wrong phase")
+            topic["guide"] = parse_topic_guide(name, body)
+            total = sum(s["h"] for s in topic["guide"]["steps"])
+            if abs(total - topic["h"]) > 0.01:
+                sys.exit(f"GUIDE.md '{name}': steps add up to {total:g} h, ROADMAP.md says {topic['h']:g} h")
+    missing = [t["topic"] for t in topics if "guide" not in t]
+    if missing:
+        sys.exit(f"GUIDE.md is missing: {', '.join(missing)}")
+    return phases
+
+
 if __name__ == "__main__":
     data = build()
+    phase_guides = attach_guide(data)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"renamed": RENAMED, "topics": data}, ensure_ascii=False, indent=1), encoding="utf-8")
+    OUT.write_text(json.dumps({"renamed": RENAMED, "phases": phase_guides, "topics": data}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Wrote {len(data)} topics, {sum(t['h'] for t in data):g} h -> {OUT.relative_to(ROOT)}")

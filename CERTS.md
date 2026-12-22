@@ -30,6 +30,7 @@ Not free any more, or paid: TRM Labs certifications (Crypto Fundamentals from $1
 | [TRM Crypto Fundamentals](https://trmlabs.com/crypto-fundamentals) / [Digital Forensics and Cryptocurrencies](https://www.trmlabs.com/training-and-certifications/digital-forensics-and-cryptocurrencies) | from $1,000 / $1,100 | Mastering Bitcoin + Mastering Ethereum, free explorers, FATF red flags, ChainTrace build |
 | [Basel live crypto/AML course](https://baselgovernance.org/node/1925) | CHF 800 (CHF 450 public sector) | Basel LEARN free eLearning; ask your unit whether police staff get the discounted seat |
 | [ISC2 CC](https://www.isc2.org/insights/2026/04/one-million-certified-cyber-conclusion) | free program concluded 2026 | Cisco NetAcad Intro to Cybersecurity badge |
+| TryHackMe rooms Autopsy, Volatility, Wireshark 101 (checked 22 Dec 2026) | Premium / Max only | Autopsy user docs + M57-Jean; DFIRScience video + MemLabs; Chris Greer's Wireshark Masterclass |
 | TryHackMe premium rooms and path certificates | subscription | Free rooms listed here, CyberDefenders free labs, Blue Team Labs Online free tier |
 | Burp Suite Professional / BSCP exam | paid | Burp Community + PortSwigger labs (all labs work in Community) |
 | Commercial forensic suites (Cellebrite, Magnet AXIOM, FTK) | paid licences | Autopsy, Zimmerman tools, Plaso, ALEAPP/iLEAPP, Volatility 3; you’ll get the commercial tools at the unit |
